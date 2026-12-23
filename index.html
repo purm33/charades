@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>몸으로 말해요</title>
-<meta name="claude:search" content="수업용 몸으로 맞히기 게임. 단어, 속담, 영어 단어, 인물, 경기·놀이 버튼을 누를 때마다 주제별 문제가 무작위로 나오고, 한 사람이 몸짓으로 표현하면 친구들이 맞힌다. 제한 시간, 맞힌 개수, 문제 가리기, 문제 고치기가 있다. 주제마다 화면 전체 색이 바뀌는 포스터 모양이다. 제스처 게임, 스피드 퀴즈, charades.">
+<meta name="claude:search" content="수업용 몸으로 맞히기 게임. 단어, 속담, 영어, 인물, 경기·놀이, 노래 버튼을 누를 때마다 주제별 문제가 무작위로 나오고, 한 사람이 몸짓으로 표현하면 친구들이 맞힌다. 제한 시간, 맞힌 개수, 문제 가리기, 문제 고치기가 있다. 주제마다 화면 전체 색이 바뀌는 포스터 모양이다. 제스처 게임, 스피드 퀴즈, charades.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
 :root{color-scheme:light dark;--ink:light-dark(#1b1712,#fff6e6);--paper:light-dark(#fffdf7,#241f19);--bg:light-dark(#ff7a52,#8f2f14)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 [data-t=word]{--bg:light-dark(#ff7a52,#8f2f14)}[data-t=prov]{--bg:light-dark(#62bdff,#0e4c80)}
-[data-t=eng]{--bg:light-dark(#ffcf33,#735400)}[data-t=who]{--bg:light-dark(#ff9cc4,#86284f)}[data-t=play]{--bg:light-dark(#c3a6ff,#4c328f)}
+[data-t=eng]{--bg:light-dark(#ffcf33,#735400)}[data-t=who]{--bg:light-dark(#ff9cc4,#86284f)}[data-t=play]{--bg:light-dark(#c3a6ff,#4c328f)}[data-t=song]{--bg:light-dark(#55d8cb,#0b5a55)}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Gowun Dodum","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;transition:background .2s}
 button,select,textarea{font:inherit;color:inherit}
@@ -48,11 +48,12 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,25vw,34
 
 <style>
 .row{justify-content:center}.row b{font:400 24px Jua,sans-serif;padding:0 8px}
-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 nav button{min-height:84px;font-size:clamp(20px,2.6vw,32px);line-height:1.1;padding:6px;color:var(--ink);background:var(--bg)}
 nav button[data-t=any]{background:var(--paper)}
 nav small{display:block;font:15px/1.4 "Gowun Dodum",sans-serif;margin-top:3px}
-@media(max-width:600px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{min-height:64px}}
+@media(max-width:900px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav button{min-height:64px}nav button[data-t=any]{grid-column:span 2}}
+@media(max-width:600px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:19px}nav button[data-t=any]{grid-column:1/-1}}
 </style>
 <div class="row"><b id="score"></b><button id="undo">1개 빼기</button><button id="hide">문제 가리기</button><button id="hintb">힌트 끄기</button></div>
 <nav id="nav" aria-label="주제 고르기"></nav>
@@ -573,10 +574,110 @@ play:`축구|공으로 하는 경기
 장기|앉아서 하는 놀이
 체스|앉아서 하는 놀이
 컵 쌓기|앉아서 하는 놀이
-다트|던지는 놀이`};
+다트|던지는 놀이`,
+song:`곰 세 마리|동요
+나비야|동요
+산토끼|동요
+학교 종|동요
+작은 별|동요
+퐁당퐁당|동요
+고향의 봄|동요
+섬집 아기|동요
+과수원 길|동요
+오빠 생각|동요
+반달|동요
+어린이날 노래|동요
+스승의 은혜|동요
+어머님 은혜|동요
+옹달샘|동요
+둥글게 둥글게|동요
+그대로 멈춰라|동요
+머리 어깨 무릎 발|동요
+올챙이와 개구리|동요
+악어 떼|동요
+작은 동물원|동요
+아기 염소|동요
+비행기|동요
+꼬부랑 할머니|동요
+겨울나무|동요
+꼬마 눈사람|동요
+앞으로|동요
+네 잎 클로버|동요
+파란 나라|동요
+숲속을 걸어요|동요
+모두 다 꽃이야|동요
+상어 가족|동요
+리 자로 끝나는 말|동요
+어린 음악대|동요
+구슬비|동요
+얼룩 송아지|동요
+우리 집에 왜 왔니|동요
+호키포키|동요
+아리랑|민요
+도라지 타령|민요
+군밤 타령|민요
+옹헤야|민요
+새타령|민요
+애국가|함께 부르는 노래
+독도는 우리 땅|함께 부르는 노래
+한국을 빛낸 100명의 위인들|함께 부르는 노래
+생일 축하 노래|함께 부르는 노래
+징글벨|캐럴
+루돌프 사슴 코|캐럴
+울면 안 돼|캐럴
+고요한 밤 거룩한 밤|캐럴
+창밖을 보라|캐럴
+렛 잇 고|겨울왕국
+도레미 송|사운드 오브 뮤직
+골든|케이팝 데몬 헌터스
+소다 팝|케이팝 데몬 헌터스
+질풍가도|쾌걸 근육맨 2세
+강남스타일|싸이
+챔피언|싸이
+다이너마이트|방탄소년단
+버터|방탄소년단
+봄날|방탄소년단
+불타오르네|방탄소년단
+뚜두뚜두|블랙핑크
+마지막처럼|블랙핑크
+러브 다이브|아이브
+넥스트 레벨|에스파
+슈퍼노바|에스파
+하입 보이|뉴진스
+슈퍼 샤이|뉴진스
+아파트|로제·브루노 마스
+좋은 날|아이유
+밤편지|아이유
+벚꽃 엔딩|버스커 버스커
+붉은 노을|이문세
+여행을 떠나요|조용필
+쏘리 쏘리|슈퍼주니어
+지(Gee)|소녀시대
+다시 만난 세계|소녀시대
+텔 미|원더걸스
+노바디|원더걸스
+빨간 맛|레드벨벳
+치어 업|트와이스
+거위의 꿈|인순이
+말 달리자|크라잉넛
+사랑을 했다|아이콘
+아무 노래|지코
+롤린|브레이브걸스
+무조건|박상철
+어머나|장윤정
+찐이야|영탁
+네모의 꿈|화이트
+낭만 고양이|체리필터
+오리 날다|체리필터
+슈퍼스타|이한철
+나는 반딧불|황가람
+신호등|이무진
+문어의 꿈|안예은
+한 페이지가 될 수 있게|데이식스
+아모르 파티|김연자`};
 </script>
 <script>{
-const $=i=>document.getElementById(i),T={word:'단어',prov:'속담',eng:'영어 단어',who:'인물',play:'경기·놀이'},K=Object.keys(T);
+const $=i=>document.getElementById(i),T={word:'단어',prov:'속담',eng:'영어',who:'인물',play:'경기·놀이',song:'노래'},K=Object.keys(T);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('momal-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('momal-'+k,JSON.stringify(v));return true}catch{return false}};
 const parse=s=>{const m=new Map;for(const l of s.split('\n')){const [a,...b]=l.split('|');if(a.trim())m.set(a.trim(),b.join('|').trim())}return[...m]};
 const mine=load('mine',{}),used=load('used',{});
@@ -623,7 +724,7 @@ $('txt').oninput=()=>$('msg').textContent=parse($('txt').value).length+'개 (저
 $('orig').onclick=()=>{$('txt').value=DATA[$('which').value];$('txt').oninput()};
 $('save').onclick=()=>{const t=$('which').value,v=$('txt').value,n=parse(v).length;if(!n){$('msg').textContent='문제를 한 개 이상 적어 주세요';return}
  if(v===DATA[t])delete mine[t];else mine[t]=v;const ok=put('mine',mine);build();show();$('msg').textContent=n+'개 '+(ok?'저장했어요':'적용했어요. 이 브라우저에서는 창을 닫으면 사라져요')};
-addEventListener('keydown',e=>{if(e.target.closest('dialog,select,textarea')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const i='123456'.indexOf(e.key);if(i>=0)next([...K,'any'][i])});
+addEventListener('keydown',e=>{if(e.target.closest('dialog,select,textarea')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const i='1234567'.indexOf(e.key);if(i>=0)next([...K,'any'][i])});
 let ro;const start=d=>{if(d?.st){st=d.st}build();draw();show();ro=new ResizeObserver(fit);ro.observe($('say'));document.fonts?.ready.then(fit);
  if(d?.draft){$('edit').click();$('which').value=d.draft[0];$('txt').value=d.draft[1]}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,draft:$('ed').open?[$('which').value,$('txt').value]:null}));
