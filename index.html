@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>몸으로 말해요</title>
-<meta name="claude:search" content="수업용 몸으로 맞히기 게임. 단어, 속담, 영어 단어, 인물 버튼을 누를 때마다 주제별 문제가 무작위로 나오고, 한 사람이 몸짓으로 표현하면 친구들이 맞힌다. 제한 시간, 맞힌 개수, 문제 가리기, 문제 고치기가 있다. 주제마다 화면 전체 색이 바뀌는 포스터 모양이다. 제스처 게임, 스피드 퀴즈, charades.">
+<meta name="claude:search" content="수업용 몸으로 맞히기 게임. 단어, 속담, 영어 단어, 인물, 경기·놀이 버튼을 누를 때마다 주제별 문제가 무작위로 나오고, 한 사람이 몸짓으로 표현하면 친구들이 맞힌다. 제한 시간, 맞힌 개수, 문제 가리기, 문제 고치기가 있다. 주제마다 화면 전체 색이 바뀌는 포스터 모양이다. 제스처 게임, 스피드 퀴즈, charades.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
 :root{color-scheme:light dark;--ink:light-dark(#1b1712,#fff6e6);--paper:light-dark(#fffdf7,#241f19);--bg:light-dark(#ff7a52,#8f2f14)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 [data-t=word]{--bg:light-dark(#ff7a52,#8f2f14)}[data-t=prov]{--bg:light-dark(#62bdff,#0e4c80)}
-[data-t=eng]{--bg:light-dark(#ffcf33,#735400)}[data-t=who]{--bg:light-dark(#ff9cc4,#86284f)}
+[data-t=eng]{--bg:light-dark(#ffcf33,#735400)}[data-t=who]{--bg:light-dark(#ff9cc4,#86284f)}[data-t=play]{--bg:light-dark(#c3a6ff,#4c328f)}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Gowun Dodum","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;transition:background .2s}
 button,select,textarea{font:inherit;color:inherit}
@@ -48,11 +48,11 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,25vw,34
 <style>
 .row{justify-content:center}.row b{font:400 24px Jua,sans-serif;padding:0 8px}
 #ok{background:var(--ink);color:var(--paper)}
-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 nav button{min-height:84px;font-size:clamp(20px,2.6vw,32px);line-height:1.1;padding:6px;color:var(--ink);background:var(--bg)}
 nav button[data-t=any]{background:var(--paper)}
 nav small{display:block;font:15px/1.4 "Gowun Dodum",sans-serif;margin-top:3px}
-@media(max-width:600px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{min-height:64px}nav button[data-t=any]{grid-column:1/-1}}
+@media(max-width:600px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{min-height:64px}}
 </style>
 <div class="row"><button id="ok">맞혔다</button><button id="pass">통과</button><b id="score"></b><button id="undo">1개 빼기</button><button id="hide">문제 가리기</button><button id="hintb">힌트 끄기</button></div>
 <nav id="nav" aria-label="주제 고르기"></nav>
@@ -94,21 +94,21 @@ word:`토끼|동물
 상어|동물
 달팽이|동물
 사마귀|동물
-축구|운동
-농구|운동
-야구|운동
-배드민턴|운동
-수영|운동
-태권도|운동
-스키|운동
-줄넘기|운동
-양궁|운동
-볼링|운동
-탁구|운동
-역도|운동
-씨름|운동
-골프|운동
-피겨 스케이팅|운동
+공룡|동물
+문어|동물
+오리|동물
+박쥐|동물
+타조|동물
+판사|직업
+영화배우|직업
+버스 기사|직업
+드럼|악기
+바이올린|악기
+망치|물건
+카메라|물건
+에스컬레이터|물건
+비눗방울|물건
+요가|행동
 소방관|직업
 요리사|직업
 의사|직업
@@ -151,14 +151,14 @@ word:`토끼|동물
 이사|행동
 지각|행동
 재채기|행동
-줄다리기|놀이
-숨바꼭질|놀이
+박수|행동
+화장|행동
 하품|행동
 빨래|행동
 세수|행동
 운전|행동
 캠핑|행동
-가위바위보|놀이
+다림질|행동
 라면|음식
 아이스크림|음식
 김밥|음식
@@ -473,10 +473,110 @@ who:`단군왕검|고조선을 세운 인물
 알라딘|요술 램프의 주인
 로빈슨 크루소|무인도에서 살아간 주인공
 걸리버|소인국에 간 여행자
-손오공|구름을 타고 여의봉을 휘두르는 원숭이`};
+손오공|구름을 타고 여의봉을 휘두르는 원숭이`,
+play:`축구|공으로 하는 경기
+농구|공으로 하는 경기
+야구|공으로 하는 경기
+배구|공으로 하는 경기
+피구|공으로 하는 경기
+발야구|공으로 하는 경기
+족구|공으로 하는 경기
+핸드볼|공으로 하는 경기
+배드민턴|공으로 하는 경기
+탁구|공으로 하는 경기
+테니스|공으로 하는 경기
+골프|공으로 하는 경기
+볼링|공으로 하는 경기
+럭비|공으로 하는 경기
+하키|공으로 하는 경기
+당구|공으로 하는 경기
+태권도|겨루는 경기
+유도|겨루는 경기
+권투|겨루는 경기
+펜싱|겨루는 경기
+레슬링|겨루는 경기
+씨름|겨루는 경기
+팔씨름|겨루는 경기
+닭싸움|겨루는 경기
+수영|물에서 하는 경기
+다이빙|물에서 하는 경기
+조정|물에서 하는 경기
+카누|물에서 하는 경기
+서핑|물에서 하는 경기
+스키|겨울 경기
+스노보드|겨울 경기
+봅슬레이|겨울 경기
+컬링|겨울 경기
+아이스하키|겨울 경기
+피겨 스케이팅|겨울 경기
+쇼트트랙|겨울 경기
+마라톤|육상 경기
+100미터 달리기|육상 경기
+이어달리기|육상 경기
+허들|육상 경기
+높이뛰기|육상 경기
+멀리뛰기|육상 경기
+장대높이뛰기|육상 경기
+창던지기|육상 경기
+원반던지기|육상 경기
+포환던지기|육상 경기
+양궁|운동 경기
+사격|운동 경기
+역도|운동 경기
+체조|운동 경기
+철봉|운동 경기
+뜀틀|운동 경기
+승마|운동 경기
+스포츠 클라이밍|운동 경기
+줄넘기|운동 경기
+훌라후프|운동 경기
+줄다리기|운동회
+박 터뜨리기|운동회
+장애물 달리기|운동회
+이인삼각|운동회
+공 굴리기|운동회
+기마전|운동회
+림보|운동회
+풍선 터뜨리기|운동회
+제기차기|전통 놀이
+팽이치기|전통 놀이
+연날리기|전통 놀이
+투호|전통 놀이
+윷놀이|전통 놀이
+널뛰기|전통 놀이
+그네뛰기|전통 놀이
+강강술래|전통 놀이
+공기놀이|전통 놀이
+딱지치기|전통 놀이
+구슬치기|전통 놀이
+비사치기|전통 놀이
+사방치기|전통 놀이
+자치기|전통 놀이
+굴렁쇠 굴리기|전통 놀이
+땅따먹기|전통 놀이
+말뚝박기|전통 놀이
+고무줄놀이|전통 놀이
+술래잡기|여럿이 하는 놀이
+숨바꼭질|여럿이 하는 놀이
+얼음땡|여럿이 하는 놀이
+무궁화 꽃이 피었습니다|여럿이 하는 놀이
+가위바위보|여럿이 하는 놀이
+꼬리잡기|여럿이 하는 놀이
+수건돌리기|여럿이 하는 놀이
+의자 뺏기|여럿이 하는 놀이
+보물찾기|여럿이 하는 놀이
+눈싸움|여럿이 하는 놀이
+썰매 타기|여럿이 하는 놀이
+물총 싸움|여럿이 하는 놀이
+시소 타기|여럿이 하는 놀이
+바둑|앉아서 하는 놀이
+장기|앉아서 하는 놀이
+체스|앉아서 하는 놀이
+컵 쌓기|앉아서 하는 놀이
+다트|던지는 놀이`};
 </script>
 <script>{
-const $=i=>document.getElementById(i),T={word:'단어',prov:'속담',eng:'영어 단어',who:'인물'},K=Object.keys(T);
+const $=i=>document.getElementById(i),T={word:'단어',prov:'속담',eng:'영어 단어',who:'인물',play:'경기·놀이'},K=Object.keys(T);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('momal-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('momal-'+k,JSON.stringify(v));return true}catch{return false}};
 const parse=s=>{const m=new Map;for(const l of s.split('\n')){const [a,...b]=l.split('|');if(a.trim())m.set(a.trim(),b.join('|').trim())}return[...m]};
 const mine=load('mine',{}),used=load('used',{});
@@ -506,7 +606,7 @@ function next(t){
  st.t=t;st.cur=pool[Math.floor(Math.random()*pool.length)];st.on=true;st.hid=false;used[t].push(st.cur[0]);put('used',used);
  draw();show();const s=$('q');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
 const again=()=>next(st.any?'any':st.t);
-$('nav').innerHTML=K.map((t,i)=>`<button data-t="${t}" id="b-${t}">${T[t]}<small id="left-${t}"></small></button>`).join('')+'<button data-t="any" id="b-any">아무거나<small>네 주제 섞기</small></button>';
+$('nav').innerHTML=K.map((t,i)=>`<button data-t="${t}" id="b-${t}">${T[t]}<small id="left-${t}"></small></button>`).join('')+'<button data-t="any" id="b-any">아무거나<small>모두 섞기</small></button>';
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)next(b.dataset.t)};
 $('ok').onclick=()=>{st.n++;again()};$('pass').onclick=again;$('undo').onclick=()=>{st.n--;show()};
 $('hide').onclick=()=>{st.hid=!st.hid;show()};$('hintb').onclick=()=>{st.hint=!st.hint;put('hint',st.hint);show()};
@@ -523,7 +623,7 @@ $('txt').oninput=()=>$('msg').textContent=parse($('txt').value).length+'개 (저
 $('orig').onclick=()=>{$('txt').value=DATA[$('which').value];$('txt').oninput()};
 $('save').onclick=()=>{const t=$('which').value,v=$('txt').value,n=parse(v).length;if(!n){$('msg').textContent='문제를 한 개 이상 적어 주세요';return}
  if(v===DATA[t])delete mine[t];else mine[t]=v;const ok=put('mine',mine);build();show();$('msg').textContent=n+'개 '+(ok?'저장했어요':'적용했어요. 이 브라우저에서는 창을 닫으면 사라져요')};
-addEventListener('keydown',e=>{if(e.target.closest('dialog,select,textarea')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const i='12345'.indexOf(e.key);if(i>=0)next([...K,'any'][i])});
+addEventListener('keydown',e=>{if(e.target.closest('dialog,select,textarea')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const i='123456'.indexOf(e.key);if(i>=0)next([...K,'any'][i])});
 let ro;const start=d=>{if(d?.st){st=d.st}build();draw();show();ro=new ResizeObserver(fit);ro.observe($('say'));document.fonts?.ready.then(fit);
  if(d?.draft){$('edit').click();$('which').value=d.draft[0];$('txt').value=d.draft[1]}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,draft:$('ed').open?[$('which').value,$('txt').value]:null}));
