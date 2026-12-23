@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>몸으로 말해요</title>
-<meta name="claude:search" content="수업용 몸으로 맞히기 게임. 단어, 속담, 영어, 인물, 경기·놀이, 노래 버튼을 누를 때마다 주제별 문제가 무작위로 나오고, 한 사람이 몸짓으로 표현하면 친구들이 맞힌다. 제한 시간, 맞힌 개수, 문제 가리기, 문제 고치기가 있다. 주제마다 화면 전체 색이 바뀌는 포스터 모양이다. 제스처 게임, 스피드 퀴즈, charades.">
+<meta name="claude:search" content="수업용 몸으로 맞히기 게임. 물건, 속담, 영어, 인물, 경기·놀이, 노래, 나라, 요리 버튼을 누를 때마다 주제별 문제가 무작위로 나오고, 한 사람이 몸짓으로 표현하면 친구들이 맞힌다. 제한 시간, 맞힌 개수, 문제 가리기, 문제 고치기가 있다. 주제마다 화면 전체 색이 바뀌는 포스터 모양이다. 제스처 게임, 스피드 퀴즈, charades.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
 :root{color-scheme:light dark;--ink:light-dark(#1b1712,#fff6e6);--paper:light-dark(#fffdf7,#241f19);--bg:light-dark(#ff7a52,#8f2f14)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-[data-t=word]{--bg:light-dark(#ff7a52,#8f2f14)}[data-t=prov]{--bg:light-dark(#62bdff,#0e4c80)}
-[data-t=eng]{--bg:light-dark(#ffcf33,#735400)}[data-t=who]{--bg:light-dark(#ff9cc4,#86284f)}[data-t=play]{--bg:light-dark(#c3a6ff,#4c328f)}[data-t=song]{--bg:light-dark(#55d8cb,#0b5a55)}
+[data-t=thing]{--bg:light-dark(#ff7a52,#8f2f14)}[data-t=prov]{--bg:light-dark(#62bdff,#0e4c80)}
+[data-t=eng]{--bg:light-dark(#ffcf33,#735400)}[data-t=who]{--bg:light-dark(#ff9cc4,#86284f)}[data-t=play]{--bg:light-dark(#c3a6ff,#4c328f)}[data-t=song]{--bg:light-dark(#55d8cb,#0b5a55)}[data-t=land]{--bg:light-dark(#bfe04e,#48590f)}[data-t=food]{--bg:light-dark(#e6b083,#6a3d1a)}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Gowun Dodum","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;transition:background .2s}
 button,select,textarea{font:inherit;color:inherit}
@@ -16,7 +16,7 @@ button,select{min-height:46px;border:3px solid var(--ink);border-radius:14px;bac
 button:active{transform:translateY(2px)}:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body data-t="word">
+</style></head><body data-t="thing">
 <style>
 #app{height:100%;min-height:590px;display:flex;flex-direction:column;gap:12px;padding:14px max(16px,2.5vw)}
 header,.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -48,12 +48,12 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,25vw,34
 
 <style>
 .row{justify-content:center}.row b{font:400 24px Jua,sans-serif;padding:0 8px}
-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
-nav button{min-height:84px;font-size:clamp(20px,2.6vw,32px);line-height:1.1;padding:6px;color:var(--ink);background:var(--bg)}
+nav{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px}
+nav button{min-height:84px;font-size:clamp(19px,1.9vw,30px);line-height:1.1;padding:6px;color:var(--ink);background:var(--bg)}
 nav button[data-t=any]{background:var(--paper)}
 nav small{display:block;font:15px/1.4 "Gowun Dodum",sans-serif;margin-top:3px}
-@media(max-width:900px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav button{min-height:64px}nav button[data-t=any]{grid-column:span 2}}
-@media(max-width:600px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:19px}nav button[data-t=any]{grid-column:1/-1}}
+@media(max-width:1100px){nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav button{min-height:64px}nav button[data-t=any]{grid-column:span 2}}
+@media(max-width:600px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button[data-t=any]{grid-column:auto}}
 </style>
 <div class="row"><b id="score"></b><button id="undo">1개 빼기</button><button id="hide">문제 가리기</button><button id="hintb">힌트 끄기</button></div>
 <nav id="nav" aria-label="주제 고르기"></nav>
@@ -75,106 +75,106 @@ dialog .row{justify-content:flex-start}#end .row{justify-content:center}
 
 <script id="data">
 const DATA={
-word:`토끼|동물
-코끼리|동물
-원숭이|동물
-펭귄|동물
-캥거루|동물
-뱀|동물
-독수리|동물
-고릴라|동물
-개구리|동물
-거북|동물
-꽃게|동물
-고양이|동물
-기린|동물
-악어|동물
-나비|동물
-닭|동물
-말|동물
-상어|동물
-달팽이|동물
-사마귀|동물
-공룡|동물
-문어|동물
-오리|동물
-박쥐|동물
-타조|동물
-판사|직업
-영화배우|직업
-버스 기사|직업
-드럼|악기
-바이올린|악기
-망치|물건
-카메라|물건
-에스컬레이터|물건
-비눗방울|물건
-요가|행동
-소방관|직업
-요리사|직업
-의사|직업
-경찰관|직업
-가수|직업
-화가|직업
-사진작가|직업
-미용사|직업
-마술사|직업
-지휘자|직업
-농부|직업
-어부|직업
-택배 기사|직업
-우주 비행사|직업
-발레 무용수|직업
-우산|물건
-선풍기|물건
-청소기|물건
-칫솔|물건
-거울|물건
-가위|물건
-시계|물건
-전화기|물건
-세탁기|물건
-자전거|물건
-엘리베이터|물건
-냉장고|물건
-빗자루|물건
-망원경|물건
-안경|물건
-풍선|물건
-로봇|물건
+thing:`냉장고|주방
+전자레인지|주방
+프라이팬|주방
+냄비|주방
+숟가락|주방
+젓가락|주방
+포크|주방
+국자|주방
+컵|주방
+주전자|주방
+믹서기|주방
+도마|주방
+청소기|청소·빨래
+빗자루|청소·빨래
+쓰레받기|청소·빨래
+걸레|청소·빨래
+세탁기|청소·빨래
+다리미|청소·빨래
+빨래집게|청소·빨래
+쓰레기통|청소·빨래
+고무장갑|청소·빨래
+칫솔|욕실
+치약|욕실
+비누|욕실
+수건|욕실
+샤워기|욕실
+변기|욕실
+휴지|욕실
+헤어드라이어|욕실
+빗|욕실
+면도기|욕실
+선풍기|전자 제품
+에어컨|전자 제품
+텔레비전|전자 제품
+휴대 전화|전자 제품
+컴퓨터|전자 제품
+리모컨|전자 제품
+이어폰|전자 제품
+마이크|전자 제품
+카메라|전자 제품
+손전등|전자 제품
+연필|학용품
+지우개|학용품
+가위|학용품
+풀|학용품
+자|학용품
+공책|학용품
+책가방|학용품
+필통|학용품
+색종이|학용품
+붓|학용품
+컴퍼스|학용품
+스테이플러|학용품
+안경|몸에 걸치는 것
+모자|몸에 걸치는 것
+장갑|몸에 걸치는 것
+목도리|몸에 걸치는 것
+양말|몸에 걸치는 것
+운동화|몸에 걸치는 것
+넥타이|몸에 걸치는 것
+반지|몸에 걸치는 것
+손목시계|몸에 걸치는 것
+허리띠|몸에 걸치는 것
+마스크|몸에 걸치는 것
+거울|집과 건물
+침대|집과 건물
+베개|집과 건물
+이불|집과 건물
+의자|집과 건물
+문|집과 건물
+엘리베이터|집과 건물
+에스컬레이터|집과 건물
+열쇠|집과 건물
+우산|집과 건물
+자전거|탈것
+자동차|탈것
+버스|탈것
+비행기|탈것
+오토바이|탈것
+킥보드|탈것
+휠체어|탈것
 피아노|악기
 기타|악기
 북|악기
-낮잠|행동
-설거지|행동
-낚시|행동
-등산|행동
-이사|행동
-지각|행동
-재채기|행동
-박수|행동
-화장|행동
-하품|행동
-빨래|행동
-세수|행동
-운전|행동
-캠핑|행동
-다림질|행동
-라면|음식
-아이스크림|음식
-김밥|음식
-수박|음식
-피자|음식
-솜사탕|음식
-팝콘|음식
-옥수수|음식
-삼겹살|음식
-햄버거|음식
-눈사람|겨울
-태풍|날씨
-지진|자연 현상
-좀비|상상 속 존재
-허수아비|논밭에서 볼 수 있는 것`,
+바이올린|악기
+리코더|악기
+탬버린|악기
+망치|도구
+톱|도구
+드라이버|도구
+사다리|도구
+삽|도구
+낚싯대|도구
+망원경|도구
+돋보기|도구
+현미경|도구
+체온계|도구
+풍선|장난감
+비눗방울|장난감
+요요|장난감`,
 prov:`가는 말이 고와야 오는 말이 곱다|내가 잘해야 남도 나에게 잘한다
 원숭이도 나무에서 떨어진다|잘하는 사람도 실수할 때가 있다
 소 잃고 외양간 고친다|일이 잘못된 뒤에 손을 쓴다
@@ -674,15 +674,215 @@ song:`곰 세 마리|동요
 신호등|이무진
 문어의 꿈|안예은
 한 페이지가 될 수 있게|데이식스
-아모르 파티|김연자`};
+아모르 파티|김연자`,
+land:`대한민국|태극기, 김치
+일본|초밥, 기모노
+중국|만리장성, 판다
+몽골|초원, 게르
+베트남|쌀국수, 아오자이
+태국|코끼리, 똠얌꿍
+필리핀|지프니
+인도네시아|발리섬
+말레이시아|쌍둥이 빌딩
+싱가포르|머라이언
+캄보디아|앙코르 와트
+라오스|루앙프라방
+미얀마|바간의 불탑
+인도|타지마할, 카레
+네팔|히말라야산맥
+부탄|히말라야의 작은 왕국
+스리랑카|홍차
+방글라데시|벵골호랑이
+파키스탄|K2 봉우리
+카자흐스탄|넓은 초원
+우즈베키스탄|사마르칸트
+이란|페르시아 양탄자
+이라크|메소포타미아 문명
+사우디아라비아|사막, 석유
+아랍에미리트|두바이의 부르즈 할리파
+카타르|2022년 월드컵
+튀르키예|케밥, 열기구
+요르단|바위 도시 페트라
+이스라엘|몸이 뜨는 사해
+레바논|국기에 그려진 백향목
+몰디브|바다 위 휴양지
+조지아|캅카스산맥
+영국|빅 벤, 근위병
+프랑스|에펠탑
+독일|소시지, 자동차
+이탈리아|피자, 피사의 사탑
+스페인|투우, 플라멩코
+포르투갈|에그타르트
+네덜란드|풍차, 튤립
+벨기에|와플, 초콜릿
+스위스|알프스산맥, 요들
+오스트리아|모차르트, 왈츠
+그리스|고대 올림픽, 파르테논 신전
+러시아|발레, 마트료시카
+우크라이나|해바라기밭
+폴란드|쇼팽
+체코|프라하성
+헝가리|부다페스트의 온천
+루마니아|드라큘라 전설
+불가리아|장미, 요구르트
+크로아티아|두브로브니크
+덴마크|인어 공주 동상
+노르웨이|피오르, 바이킹
+스웨덴|노벨상
+핀란드|사우나, 산타 마을
+아이슬란드|오로라, 화산
+아일랜드|성 패트릭의 날
+모나코|자동차 경주
+바티칸 시국|교황
+슬로베니아|블레드 호수
+룩셈부르크|성채가 있는 작은 나라
+이집트|피라미드, 스핑크스
+모로코|사하라 사막, 미로 시장
+케냐|사파리, 마라톤
+탄자니아|킬리만자로산
+에티오피아|커피의 고향
+남아프리카 공화국|희망봉
+나이지리아|아프리카에서 인구가 가장 많은 나라
+가나|카카오
+마다가스카르|바오바브나무
+세네갈|수도 다카르
+우간다|산악 고릴라
+콩고 민주 공화국|열대 우림
+짐바브웨|빅토리아 폭포
+튀니지|카르타고 유적
+알제리|아프리카에서 가장 넓은 나라
+카메룬|축구
+미국|자유의 여신상
+캐나다|단풍잎, 아이스하키
+멕시코|타코, 솜브레로
+쿠바|야구, 오래된 자동차
+자메이카|레게, 육상
+과테말라|마야 유적
+코스타리카|나무늘보
+파나마|파나마 운하
+콜롬비아|커피
+에콰도르|갈라파고스 제도
+페루|마추픽추
+볼리비아|우유니 소금 사막
+칠레|이스터섬의 모아이
+아르헨티나|탱고, 축구
+브라질|삼바, 거대한 예수상
+우루과이|첫 월드컵이 열린 나라
+파라과이|마테차
+베네수엘라|앙헬 폭포
+아이티|카리브해의 섬나라
+도미니카 공화국|야구, 카리브해
+오스트레일리아|캥거루, 오페라 하우스
+뉴질랜드|키위새, 하카 춤
+피지|남태평양의 섬, 럭비`,
+food:`비빔밥|밥과 죽
+김밥|밥과 죽
+볶음밥|밥과 죽
+주먹밥|밥과 죽
+카레라이스|밥과 죽
+오므라이스|밥과 죽
+초밥|밥과 죽
+덮밥|밥과 죽
+돌솥밥|밥과 죽
+삼각김밥|밥과 죽
+호박죽|밥과 죽
+쌈밥|밥과 죽
+김치찌개|국·찌개·탕
+된장찌개|국·찌개·탕
+순두부찌개|국·찌개·탕
+부대찌개|국·찌개·탕
+미역국|국·찌개·탕
+떡국|국·찌개·탕
+삼계탕|국·찌개·탕
+갈비탕|국·찌개·탕
+설렁탕|국·찌개·탕
+육개장|국·찌개·탕
+감자탕|국·찌개·탕
+콩나물국|국·찌개·탕
+만둣국|국·찌개·탕
+라면|면 요리
+짜장면|면 요리
+짬뽕|면 요리
+냉면|면 요리
+칼국수|면 요리
+잔치국수|면 요리
+비빔국수|면 요리
+콩국수|면 요리
+우동|면 요리
+쌀국수|면 요리
+스파게티|면 요리
+수제비|면 요리
+불고기|고기 요리
+삼겹살구이|고기 요리
+갈비찜|고기 요리
+닭갈비|고기 요리
+제육볶음|고기 요리
+보쌈|고기 요리
+족발|고기 요리
+돈가스|고기 요리
+탕수육|고기 요리
+양념치킨|고기 요리
+스테이크|고기 요리
+떡갈비|고기 요리
+찜닭|고기 요리
+햄버그스테이크|고기 요리
+생선구이|해산물 요리
+오징어볶음|해산물 요리
+낙지볶음|해산물 요리
+새우튀김|해산물 요리
+꽃게탕|해산물 요리
+조개구이|해산물 요리
+생선회|해산물 요리
+해물찜|해산물 요리
+배추김치|반찬
+깍두기|반찬
+달걀말이|반찬
+달걀찜|반찬
+잡채|반찬
+어묵볶음|반찬
+멸치볶음|반찬
+콩자반|반찬
+시금치나물|반찬
+두부조림|반찬
+김구이|반찬
+감자조림|반찬
+떡볶이|분식·간식
+순대|분식·간식
+어묵꼬치|분식·간식
+튀김|분식·간식
+군만두|분식·간식
+파전|분식·간식
+김치전|분식·간식
+호떡|분식·간식
+붕어빵|분식·간식
+군고구마|분식·간식
+핫도그|분식·간식
+팥빙수|분식·간식
+찐빵|분식·간식
+달걀프라이|분식·간식
+토스트|분식·간식
+피자|세계 요리
+햄버거|세계 요리
+샌드위치|세계 요리
+샐러드|세계 요리
+타코|세계 요리
+케밥|세계 요리
+마라탕|세계 요리
+딤섬|세계 요리
+퐁뒤|세계 요리
+감자튀김|세계 요리
+케이크|디저트
+쿠키|디저트
+와플|디저트
+팬케이크|디저트`};
 </script>
 <script>{
-const $=i=>document.getElementById(i),T={word:'단어',prov:'속담',eng:'영어',who:'인물',play:'경기·놀이',song:'노래'},K=Object.keys(T);
+const $=i=>document.getElementById(i),T={thing:'물건',prov:'속담',eng:'영어',who:'인물',play:'경기·놀이',song:'노래',land:'나라',food:'요리'},K=Object.keys(T);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('momal-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('momal-'+k,JSON.stringify(v));return true}catch{return false}};
 const parse=s=>{const m=new Map;for(const l of s.split('\n')){const [a,...b]=l.split('|');if(a.trim())m.set(a.trim(),b.join('|').trim())}return[...m]};
 const mine=load('mine',{}),used=load('used',{});
 const text=t=>mine[t]??DATA[t];
-let list={},st={t:'word',any:false,cur:['주제를 눌러요','누를 때마다 새 문제가 나와요'],on:false,n:0,hid:false,hint:load('hint',true)},left=0,tick=0,due=0,ac;
+let list={},st={t:'thing',any:false,cur:['주제를 눌러요','누를 때마다 새 문제가 나와요'],on:false,n:0,hid:false,hint:load('hint',true)},left=0,tick=0,due=0,ac;
 const build=()=>K.forEach(t=>{list[t]=parse(text(t));used[t]=(used[t]||[]).filter(w=>list[t].some(x=>x[0]===w))});
 const POSE=['M150 95V190M150 115L85 75L60 25M150 115L215 75L240 25M150 190L110 245L95 305M150 190L190 245L205 305',
 'M150 95L140 190M148 115L85 130L45 95M148 115L210 95L250 130M140 190L200 215L190 280M140 190L95 240L40 262',
@@ -724,8 +924,8 @@ $('txt').oninput=()=>$('msg').textContent=parse($('txt').value).length+'개 (저
 $('orig').onclick=()=>{$('txt').value=DATA[$('which').value];$('txt').oninput()};
 $('save').onclick=()=>{const t=$('which').value,v=$('txt').value,n=parse(v).length;if(!n){$('msg').textContent='문제를 한 개 이상 적어 주세요';return}
  if(v===DATA[t])delete mine[t];else mine[t]=v;const ok=put('mine',mine);build();show();$('msg').textContent=n+'개 '+(ok?'저장했어요':'적용했어요. 이 브라우저에서는 창을 닫으면 사라져요')};
-addEventListener('keydown',e=>{if(e.target.closest('dialog,select,textarea')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const i='1234567'.indexOf(e.key);if(i>=0)next([...K,'any'][i])});
-let ro;const start=d=>{if(d?.st){st=d.st}build();draw();show();ro=new ResizeObserver(fit);ro.observe($('say'));document.fonts?.ready.then(fit);
+addEventListener('keydown',e=>{if(e.target.closest('dialog,select,textarea')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const i='123456789'.indexOf(e.key);if(i>=0)next([...K,'any'][i])});
+let ro;const start=d=>{if(T[d?.st?.t]){st=d.st}build();draw();show();ro=new ResizeObserver(fit);ro.observe($('say'));document.fonts?.ready.then(fit);
  if(d?.draft){$('edit').click();$('which').value=d.draft[0];$('txt').value=d.draft[1]}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,draft:$('ed').open?[$('which').value,$('txt').value]:null}));
 hot?.ready?hot.ready(start):start(hot?.data);
