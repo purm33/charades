@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>몸으로 말해요</title>
+<meta name="claude:search" content="수업용 몸으로 맞히기 게임. 단어, 속담, 영어 단어, 인물 버튼을 누를 때마다 주제별 문제가 무작위로 나오고, 한 사람이 몸짓으로 표현하면 친구들이 맞힌다. 제한 시간, 맞힌 개수, 문제 가리기, 문제 고치기가 있다. 주제마다 화면 전체 색이 바뀌는 포스터 모양이다. 제스처 게임, 스피드 퀴즈, charades.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#1b1712,#fff6e6);--paper:light-dark(#fffdf7,#241f19);--bg:light-dark(#ff7a52,#8f2f14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-t=word]{--bg:light-dark(#ff7a52,#8f2f14)}[data-t=prov]{--bg:light-dark(#62bdff,#0e4c80)}
+[data-t=eng]{--bg:light-dark(#ffcf33,#735400)}[data-t=who]{--bg:light-dark(#ff9cc4,#86284f)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Gowun Dodum","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;transition:background .2s}
+button,select,textarea{font:inherit;color:inherit}
+button,select{min-height:46px;border:3px solid var(--ink);border-radius:14px;background:var(--paper);padding:4px 16px;font-family:Jua,"Malgun Gothic",sans-serif;font-size:18px;cursor:pointer}
+button:active{transform:translateY(2px)}:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-t="word">
+<style>
+#app{height:100%;min-height:590px;display:flex;flex-direction:column;gap:12px;padding:14px max(16px,2.5vw)}
+header,.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font:400 clamp(26px,3.4vw,38px)/1.05 Jua,"Malgun Gothic",sans-serif;margin:0;margin-right:auto}
+#clock{font:400 34px/1 Jua,sans-serif;min-width:2.6em;text-align:center;font-variant-numeric:tabular-nums}
+#clock.hot{background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 0}
+</style>
+<div id="app">
+<header><h1>몸으로 말해요</h1>
+<span id="clock" hidden></span>
+<label for="secs">제한 시간</label>
+<select id="secs"><option value="30">30초</option><option value="60" selected>1분</option><option value="90">1분 30초</option><option value="120">2분</option><option value="180">3분</option></select>
+<button id="go">시작</button><button id="edit">문제 고치기</button></header>
+
+<style>
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,25vw,340px);align-items:center;gap:8px;min-height:0;grid-template-rows:minmax(0,1fr)}
+#say{text-align:center;height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;background:var(--paper);border:4px solid var(--ink);border-radius:28px;padding:20px}
+#cat{font:400 22px/1.2 Jua,sans-serif;margin:0}
+#q{font-family:Jua,"Malgun Gothic",sans-serif;line-height:1.18;margin:0;font-size:80px;overflow-wrap:anywhere}
+#hint{margin:0;font-size:clamp(17px,2.1vw,26px)}
+#fig{width:100%;max-height:52vh;overflow:visible}#fig path{fill:none;stroke:var(--ink);stroke-width:26;stroke-linecap:round;stroke-linejoin:round}#fig circle{fill:var(--ink)}
+#fig ellipse{fill:var(--ink);opacity:.18}
+.pop{animation:p .28s ease-out}@keyframes p{from{transform:scale(.9)}}
+@media(max-width:600px){main{grid-template-columns:minmax(0,1fr)}#fig{display:none}header label{display:none}header{gap:8px}#app{min-height:640px}}
+</style>
+<main><section id="say" aria-live="polite"><p id="cat"></p><p id="q"></p><p id="hint"></p></section>
+<svg id="fig" viewBox="0 0 300 330" aria-hidden="true"></svg></main>
+
+<style>
+.row{justify-content:center}.row b{font:400 24px Jua,sans-serif;padding:0 8px}
+#ok{background:var(--ink);color:var(--paper)}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+nav button{min-height:84px;font-size:clamp(20px,2.6vw,32px);line-height:1.1;padding:6px;color:var(--ink);background:var(--bg)}
+nav button[data-t=any]{background:var(--paper)}
+nav small{display:block;font:15px/1.4 "Gowun Dodum",sans-serif;margin-top:3px}
+@media(max-width:600px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{min-height:64px}nav button[data-t=any]{grid-column:1/-1}}
+</style>
+<div class="row"><button id="ok">맞혔다</button><button id="pass">통과</button><b id="score"></b><button id="undo">1개 빼기</button><button id="hide">문제 가리기</button><button id="hintb">힌트 끄기</button></div>
+<nav id="nav" aria-label="주제 고르기"></nav>
+</div>
+
+<style>
+dialog{border:4px solid var(--ink);border-radius:24px;background:var(--paper);color:var(--ink);width:min(680px,calc(100% - 24px));max-height:92vh;padding:22px;overflow:auto}
+dialog::backdrop{background:#000a}dialog h2{font:400 30px/1.1 Jua,sans-serif;margin:0 0 8px}dialog p{margin:0 0 12px}
+#txt{width:100%;height:44vh;border:3px solid var(--ink);border-radius:14px;background:transparent;padding:12px;margin:12px 0;resize:vertical;font-size:17px}
+#end{text-align:center}#end strong{display:block;font:400 clamp(70px,16vw,130px)/1.1 Jua,sans-serif}
+dialog .row{justify-content:flex-start}#end .row{justify-content:center}
+</style>
+<dialog id="ed"><h2>문제 고치기</h2>
+<p>한 줄에 하나씩 적어요. 힌트는 | 뒤에 적고, 없으면 빼도 됩니다. 고친 문제는 이 기기의 이 브라우저에만 저장돼요.</p>
+<label for="which">주제</label> <select id="which"></select>
+<textarea id="txt" spellcheck="false" aria-label="문제 목록"></textarea>
+<div class="row"><button id="save">저장</button><button id="orig">처음 문제로 채우기</button><button id="close">닫기</button><span id="msg" role="status"></span></div></dialog>
+<dialog id="end"><h2>시간 끝!</h2><strong id="fin"></strong><p>맞힌 개수</p><div class="row"><button id="endok">닫기</button></div></dialog>
+
+<script id="data">
+const DATA={
+word:`토끼|동물
+코끼리|동물
+원숭이|동물
+펭귄|동물
+캥거루|동물
+뱀|동물
+독수리|동물
+고릴라|동물
+개구리|동물
+거북|동물
+꽃게|동물
+고양이|동물
+기린|동물
+악어|동물
+나비|동물
+닭|동물
+말|동물
+상어|동물
+달팽이|동물
+사마귀|동물
+축구|운동
+농구|운동
+야구|운동
+배드민턴|운동
+수영|운동
+태권도|운동
+스키|운동
+줄넘기|운동
+양궁|운동
+볼링|운동
+탁구|운동
+역도|운동
+씨름|운동
+골프|운동
+피겨 스케이팅|운동
+소방관|직업
+요리사|직업
+의사|직업
+경찰관|직업
+가수|직업
+화가|직업
+사진작가|직업
+미용사|직업
+마술사|직업
+지휘자|직업
+농부|직업
+어부|직업
+택배 기사|직업
+우주 비행사|직업
+발레 무용수|직업
+우산|물건
+선풍기|물건
+청소기|물건
+칫솔|물건
+거울|물건
+가위|물건
+시계|물건
+전화기|물건
+세탁기|물건
+자전거|물건
+엘리베이터|물건
+냉장고|물건
+빗자루|물건
+망원경|물건
+안경|물건
+풍선|물건
+로봇|물건
+피아노|악기
+기타|악기
+북|악기
+낮잠|행동
+설거지|행동
+낚시|행동
+등산|행동
+이사|행동
+지각|행동
+재채기|행동
+줄다리기|놀이
+숨바꼭질|놀이
+하품|행동
+빨래|행동
+세수|행동
+운전|행동
+캠핑|행동
+가위바위보|놀이
+라면|음식
+아이스크림|음식
+김밥|음식
+수박|음식
+피자|음식
+솜사탕|음식
+팝콘|음식
+옥수수|음식
+삼겹살|음식
+햄버거|음식
+눈사람|겨울
+태풍|날씨
+지진|자연 현상
+좀비|상상 속 존재
+허수아비|논밭에서 볼 수 있는 것`,
+prov:`가는 말이 고와야 오는 말이 곱다|내가 잘해야 남도 나에게 잘한다
+원숭이도 나무에서 떨어진다|잘하는 사람도 실수할 때가 있다
+소 잃고 외양간 고친다|일이 잘못된 뒤에 손을 쓴다
+고래 싸움에 새우 등 터진다|강한 자들 싸움에 약한 자가 피해를 본다
+돌다리도 두들겨 보고 건너라|아는 일도 조심해서 하라
+호랑이도 제 말 하면 온다|이야기하던 사람이 마침 나타난다
+발 없는 말이 천 리 간다|말은 금세 멀리 퍼진다
+낮말은 새가 듣고 밤말은 쥐가 듣는다|비밀은 없으니 말을 조심하라
+누워서 침 뱉기|남을 해치려다 내가 당한다
+누워서 떡 먹기|아주 쉬운 일
+식은 죽 먹기|아주 쉬운 일
+하늘의 별 따기|이루기 몹시 어려운 일
+수박 겉 핥기|속은 모르고 겉만 건드린다
+소귀에 경 읽기|아무리 말해도 알아듣지 못한다
+우물 안 개구리|넓은 세상을 모르는 사람
+우물에 가 숭늉 찾는다|일의 순서도 모르고 급하게 군다
+개구리 올챙이 적 생각 못 한다|어려웠던 옛일을 잊고 잘난 체한다
+닭 쫓던 개 지붕 쳐다보듯|애쓰던 일이 헛일이 되었다
+꿩 먹고 알 먹기|한 번에 두 가지 이익을 본다
+도랑 치고 가재 잡는다|한 번에 두 가지 이익을 본다
+백지장도 맞들면 낫다|쉬운 일도 힘을 합치면 더 쉽다
+티끌 모아 태산|작은 것도 모이면 큰 것이 된다
+열 번 찍어 안 넘어가는 나무 없다|꾸준히 애쓰면 이루어진다
+바늘 도둑이 소도둑 된다|작은 잘못이 점점 커진다
+도둑이 제 발 저리다|잘못을 하면 마음이 조마조마하다
+벼 이삭은 익을수록 고개를 숙인다|훌륭한 사람일수록 겸손하다
+빈 수레가 요란하다|실속 없는 사람이 더 떠든다
+세 살 적 버릇이 여든까지 간다|어릴 때 버릇은 고치기 어렵다
+아니 땐 굴뚝에 연기 날까|원인이 있어야 결과가 있다
+콩 심은 데 콩 나고 팥 심은 데 팥 난다|원인에 맞는 결과가 나온다
+등잔 밑이 어둡다|가까이 있는 것을 오히려 모른다
+믿는 도끼에 발등 찍힌다|믿던 사람에게 배신을 당한다
+자라 보고 놀란 가슴 솥뚜껑 보고 놀란다|한번 놀라면 비슷한 것만 봐도 놀란다
+떡 줄 사람은 생각도 않는데 김칫국부터 마신다|해 줄 사람은 생각도 없는데 미리 바란다
+남의 떡이 커 보인다|남의 것이 더 좋아 보인다
+그림의 떡|갖고 싶어도 가질 수 없는 것
+울며 겨자 먹기|싫은 일을 억지로 한다
+병 주고 약 준다|해를 입히고 도와주는 척한다
+벼룩의 간을 내먹는다|어려운 사람의 것까지 빼앗는다
+하룻강아지 범 무서운 줄 모른다|상대가 강한 줄 모르고 덤빈다
+호랑이에게 물려 가도 정신만 차리면 산다|위급해도 정신을 차리면 벗어날 수 있다
+호랑이 굴에 가야 호랑이 새끼를 잡는다|목적을 이루려면 도전해야 한다
+고양이 목에 방울 달기|실제로 하기 어려운 일을 의논한다
+고양이 앞에 쥐|무서워서 꼼짝 못 한다
+고양이한테 생선을 맡기다|믿지 못할 사람에게 일을 맡긴다
+쥐구멍에도 볕 들 날 있다|고생하는 사람에게도 좋은 날이 온다
+독 안에 든 쥐|벗어날 수 없는 처지
+다람쥐 쳇바퀴 돌듯|발전 없이 같은 일만 되풀이한다
+뛰는 놈 위에 나는 놈 있다|잘하는 사람 위에 더 잘하는 사람이 있다
+까마귀 날자 배 떨어진다|우연히 겹친 일로 의심을 받는다
+참새가 방앗간을 그저 지나랴|좋아하는 곳은 그냥 지나치지 못한다
+뱁새가 황새를 따라가면 다리가 찢어진다|힘에 겨운 일을 하면 해를 입는다
+미꾸라지 한 마리가 온 웅덩이를 흐려 놓는다|한 사람이 여럿에게 나쁜 영향을 준다
+개똥도 약에 쓰려면 없다|흔한 것도 막상 쓰려면 없다
+서당 개 삼 년에 풍월을 읊는다|오래 보고 들으면 할 줄 알게 된다
+지렁이도 밟으면 꿈틀한다|순한 사람도 업신여기면 가만있지 않는다
+가재는 게 편|비슷한 처지끼리 편을 든다
+굼벵이도 구르는 재주가 있다|누구나 한 가지 재주는 있다
+번갯불에 콩 볶아 먹겠다|행동이 매우 재빠르다
+마른하늘에 날벼락|뜻밖에 당하는 나쁜 일
+가는 날이 장날|하려던 일이 뜻밖의 일과 겹친다
+비 온 뒤에 땅이 굳어진다|어려움을 겪고 더 강해진다
+하늘이 무너져도 솟아날 구멍이 있다|어려워도 벗어날 방법은 있다
+천 리 길도 한 걸음부터|무슨 일이든 시작이 중요하다
+시작이 반이다|시작하면 반은 한 셈이다
+첫술에 배부르랴|한 번에 만족할 수는 없다
+구슬이 서 말이라도 꿰어야 보배|다듬고 정리해야 쓸모가 있다
+부뚜막의 소금도 집어넣어야 짜다|쉬운 일도 직접 해야 이루어진다
+작은 고추가 더 맵다|몸집이 작아도 재주가 뛰어나다
+보기 좋은 떡이 먹기도 좋다|겉모양을 잘 꾸미는 것도 필요하다
+같은 값이면 다홍치마|값이 같으면 더 좋은 것을 고른다
+금강산도 식후경|배가 불러야 구경도 즐겁다
+시장이 반찬|배고프면 무엇이든 맛있다
+목마른 놈이 우물 판다|급한 사람이 먼저 서두른다
+한 우물을 파라|한 가지 일을 끝까지 하라
+밑 빠진 독에 물 붓기|아무리 애써도 보람이 없다
+계란으로 바위 치기|도저히 이길 수 없는 경우
+언 발에 오줌 누기|잠깐 효과가 있을 뿐 소용이 없다
+손바닥으로 하늘 가리기|뻔한 일을 숨기려 한다
+눈 가리고 아웅|얕은꾀로 남을 속이려 한다
+방귀 뀐 놈이 성낸다|잘못한 사람이 오히려 화를 낸다
+똥 묻은 개가 겨 묻은 개 나무란다|자기 큰 흉은 모르고 남의 작은 흉을 본다
+웃는 얼굴에 침 못 뱉는다|좋게 대하면 나쁘게 하지 못한다
+우는 아이 젖 준다|요구해야 얻을 수 있다
+미운 아이 떡 하나 더 준다|미울수록 더 잘해 준다
+제 눈에 안경|보잘것없어도 자기 마음에 들면 좋아 보인다
+사공이 많으면 배가 산으로 간다|저마다 자기 말만 하면 일이 안 된다
+윗물이 맑아야 아랫물이 맑다|윗사람이 잘해야 아랫사람도 잘한다
+물에 빠지면 지푸라기라도 잡는다|급하면 무엇이든 붙잡는다
+물에 빠진 놈 건져 놓으니 보따리 내놓으라 한다|은혜를 모르고 오히려 탓한다
+땅 짚고 헤엄치기|아주 쉬운 일
+강 건너 불구경|나와 상관없다는 듯 보기만 한다
+불난 집에 부채질한다|화난 사람을 더 화나게 한다
+가랑비에 옷 젖는 줄 모른다|작은 것도 되풀이되면 무시할 수 없다
+달면 삼키고 쓰면 뱉는다|이로우면 가까이하고 불리하면 버린다
+혹 떼러 갔다 혹 붙여 온다|이익을 얻으려다 손해를 본다
+선무당이 사람 잡는다|서툰 사람이 아는 체하다 일을 그르친다
+모난 돌이 정 맞는다|너무 튀면 미움을 받는다
+무쇠도 갈면 바늘 된다|꾸준히 노력하면 이룰 수 있다
+공든 탑이 무너지랴|정성을 다한 일은 헛되지 않다`,
+eng:`swim|수영하다
+dance|춤추다
+sing|노래하다
+run|달리다
+jump|뛰어오르다
+fly|날다
+cook|요리하다
+draw|그리다
+read|읽다
+write|쓰다
+sleep|자다
+eat|먹다
+drink|마시다
+walk|걷다
+skate|스케이트를 타다
+climb|오르다
+throw|던지다
+catch|잡다
+kick|차다
+push|밀다
+pull|당기다
+open|열다
+close|닫다
+cry|울다
+laugh|웃다
+listen|듣다
+wash|씻다
+clean|청소하다
+drive|운전하다
+ride|타다
+brush my teeth|이를 닦다
+get up|일어나다
+wash my hands|손을 씻다
+take a picture|사진을 찍다
+play the piano|피아노를 치다
+play the guitar|기타를 치다
+play baseball|야구를 하다
+play badminton|배드민턴을 치다
+watch TV|텔레비전을 보다
+go fishing|낚시하러 가다
+go camping|캠핑하러 가다
+read a book|책을 읽다
+ride a bike|자전거를 타다
+make a cake|케이크를 만들다
+do my homework|숙제를 하다
+turn left|왼쪽으로 돌다
+turn right|오른쪽으로 돌다
+go straight|곧장 가다
+happy|행복한
+sad|슬픈
+angry|화난
+tired|피곤한
+hungry|배고픈
+thirsty|목마른
+sick|아픈
+scared|무서워하는
+surprised|놀란
+sleepy|졸린
+cold|추운
+hot|더운
+tall|키가 큰
+short|키가 작은, 짧은
+strong|힘이 센
+heavy|무거운
+fast|빠른
+slow|느린
+long hair|긴 머리
+curly hair|곱슬머리
+glasses|안경
+headache|두통
+stomachache|복통
+doctor|의사
+singer|가수
+teacher|선생님
+painter|화가
+police officer|경찰관
+firefighter|소방관
+scientist|과학자
+farmer|농부
+soccer player|축구 선수
+movie director|영화감독
+monkey|원숭이
+elephant|코끼리
+rabbit|토끼
+penguin|펭귄
+snake|뱀
+frog|개구리
+tiger|호랑이
+umbrella|우산
+camera|카메라
+ball|공
+hat|모자
+gloves|장갑
+spoon|숟가락
+noodles|국수
+ice cream|아이스크림
+rain|비
+snow|눈
+wind|바람
+hospital|병원`,
+who:`단군왕검|고조선을 세운 인물
+주몽|활을 잘 쏜 고구려의 시조
+박혁거세|알에서 태어났다는 신라의 시조
+온조|백제를 세운 왕
+광개토 대왕|고구려의 영토를 크게 넓힌 왕
+을지문덕|살수 대첩을 이끈 고구려 장군
+선덕 여왕|첨성대와 관련 있는 신라의 여왕
+김유신|삼국 통일에 앞장선 신라 장군
+계백|황산벌에서 싸운 백제 장군
+원효|해골 물 이야기로 유명한 스님
+장보고|청해진을 세운 바다의 왕
+대조영|발해를 세운 인물
+왕건|고려를 세운 왕
+궁예|후고구려를 세운 왕
+서희|말로 거란을 물러가게 한 고려 외교관
+강감찬|귀주 대첩을 이끈 고려 장군
+문익점|목화씨를 들여온 인물
+최무선|화약 무기를 만든 고려 사람
+정몽주|고려에 끝까지 충성한 신하
+이성계|조선을 세운 왕
+세종 대왕|훈민정음을 만든 왕
+장영실|자격루를 만든 조선의 과학자
+신사임당|풀과 벌레 그림으로 유명한 예술가
+이황|천 원 지폐에 있는 학자
+이이|오천 원 지폐에 있는 학자
+이순신|거북선과 함께 바다를 지킨 장군
+권율|행주 대첩을 이끈 장군
+곽재우|붉은 옷을 입은 의병장
+논개|진주 남강 이야기의 주인공
+허준|동의보감을 쓴 의원
+한석봉|어머니의 떡 썰기 이야기로 유명한 명필
+영조|탕평책을 편 왕
+정조|수원 화성을 지은 왕
+정약용|거중기를 만든 실학자
+김홍도|씨름과 서당을 그린 화가
+신윤복|단오 풍경을 그린 화가
+김정호|대동여지도를 만든 인물
+김만덕|굶주린 제주 사람들을 도운 상인
+전봉준|동학 농민 운동을 이끈 녹두 장군
+안중근|하얼빈에서 의거한 독립운동가
+유관순|만세 운동을 한 독립운동가
+김구|대한민국 임시 정부를 이끈 독립운동가
+윤봉길|훙커우 공원에서 의거한 독립운동가
+안창호|도산이라는 호를 가진 독립운동가
+홍범도|봉오동 전투를 이끈 독립군 대장
+방정환|어린이날을 만드는 데 앞장선 인물
+주시경|한글 연구에 평생을 바친 학자
+윤동주|별을 노래한 시인
+손기정|올림픽 마라톤에서 금메달을 딴 선수
+백남준|텔레비전으로 작품을 만든 예술가
+김연아|피겨 스케이팅 선수
+손흥민|축구 선수
+박지성|축구 선수
+박세리|골프 선수
+박태환|수영 선수
+안세영|배드민턴 선수
+에디슨|전구를 널리 쓰이게 한 발명가
+아인슈타인|상대성 이론을 만든 과학자
+뉴턴|사과와 중력 이야기의 과학자
+갈릴레이|망원경으로 하늘을 관찰한 과학자
+퀴리 부인|라듐을 발견한 과학자
+라이트 형제|동력 비행기를 만든 형제
+파브르|곤충을 관찰한 학자
+나이팅게일|등불을 든 간호사
+헬렌 켈러|장애를 이겨 내고 사회 운동을 한 작가
+슈바이처|아프리카에서 환자를 돌본 의사
+베토벤|운명 교향곡을 만든 작곡가
+모차르트|어릴 때부터 연주한 음악 천재
+레오나르도 다빈치|모나리자를 그린 화가
+고흐|해바라기를 그린 화가
+피카소|독특한 얼굴 그림을 그린 화가
+나폴레옹|프랑스의 황제
+클레오파트라|고대 이집트의 여왕
+칭기즈 칸|말을 타고 몽골 제국을 세운 인물
+콜럼버스|배를 타고 대서양을 건넌 탐험가
+링컨|노예 해방을 선언한 미국 대통령
+간디|비폭력으로 독립운동을 한 인물
+마틴 루서 킹|나에게는 꿈이 있다고 연설한 인물
+닐 암스트롱|달에 첫발을 디딘 우주 비행사
+찰리 채플린|콧수염과 지팡이로 유명한 희극 배우
+안데르센|인어공주를 쓴 동화 작가
+노벨|다이너마이트를 만든 발명가
+홍길동|도술을 부리는 이야기 속 의적
+심청|아버지를 위해 바다에 뛰어든 딸
+흥부|제비 다리를 고쳐 준 동생
+놀부|욕심 많은 형
+춘향|이몽룡과 사랑한 이야기의 주인공
+콩쥐|밑 빠진 독에 물을 붓던 주인공
+선녀와 나무꾼|날개옷 이야기의 두 주인공
+혹부리 영감|도깨비에게 혹을 떼인 할아버지
+신데렐라|유리 구두를 잃어버린 주인공
+백설 공주|독이 든 사과를 먹은 주인공
+피노키오|거짓말하면 코가 길어지는 인형
+빨간 모자|할머니 댁에 가다 늑대를 만난 아이
+인어 공주|목소리를 내주고 다리를 얻은 주인공
+피터 팬|하늘을 나는, 자라지 않는 소년
+알라딘|요술 램프의 주인
+로빈슨 크루소|무인도에서 살아간 주인공
+걸리버|소인국에 간 여행자
+손오공|구름을 타고 여의봉을 휘두르는 원숭이`};
+</script>
+<script>{
+const $=i=>document.getElementById(i),T={word:'단어',prov:'속담',eng:'영어 단어',who:'인물'},K=Object.keys(T);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('momal-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('momal-'+k,JSON.stringify(v));return true}catch{return false}};
+const parse=s=>{const m=new Map;for(const l of s.split('\n')){const [a,...b]=l.split('|');if(a.trim())m.set(a.trim(),b.join('|').trim())}return[...m]};
+const mine=load('mine',{}),used=load('used',{});
+const text=t=>mine[t]??DATA[t];
+let list={},st={t:'word',any:false,cur:['주제를 눌러요','누를 때마다 새 문제가 나와요'],on:false,n:0,hid:false,hint:load('hint',true)},left=0,tick=0,due=0,ac;
+const build=()=>K.forEach(t=>{list[t]=parse(text(t));used[t]=(used[t]||[]).filter(w=>list[t].some(x=>x[0]===w))});
+const POSE=['M150 95V190M150 115L85 75L60 25M150 115L215 75L240 25M150 190L110 245L95 305M150 190L190 245L205 305',
+'M150 95L140 190M148 115L85 130L45 95M148 115L210 95L250 130M140 190L200 215L190 280M140 190L95 240L40 262',
+'M150 95V185M150 115L95 150L140 175M150 115L205 70L190 20M150 185L95 215L125 265M150 185L165 245L160 305',
+'M150 95V200M150 115H75V55M150 115H225V175M150 200L90 225V300M150 200L210 225V300',
+'M150 95L165 190M152 115L100 90L50 110M152 115L190 60L240 45M165 190L240 195L280 160M165 190L150 250L160 305'];
+let pose=0;
+function draw(){pose=(pose+1+Math.floor(Math.random()*(POSE.length-1)))%POSE.length;$('fig').innerHTML=`<ellipse cx="150" cy="322" rx="115" ry="9"/><circle cx="150" cy="48" r="32"/><path d="${POSE[pose]}"/>`}
+function fit(){const q=$('q'),b=$('say');let s=Math.min(170,b.clientWidth/4);q.style.fontSize=s+'px';const words=()=>q.scrollWidth>q.clientWidth+1||q.offsetHeight>b.clientHeight-130||[...q.children].some(c=>c.offsetWidth>b.clientWidth-44);while(s>24&&words())q.style.fontSize=(s-=4)+'px'}
+function show(){
+ document.body.dataset.t=st.t;$('cat').textContent=st.on?T[st.t]:'준비';
+ const q=$('q');q.textContent='';(st.hid?['?']:st.cur[0].split(' ')).forEach((w,i)=>{if(i)q.append(' ');const s=document.createElement('span');s.textContent=w;s.style.cssText='display:inline-block;white-space:nowrap';q.append(s)});
+ $('hint').textContent=st.cur[1];$('hint').hidden=st.hid||(st.on&&!st.hint)||!st.cur[1];
+ $('hide').textContent=st.hid?'문제 보이기':'문제 가리기';$('hintb').textContent=st.hint?'힌트 끄기':'힌트 켜기';
+ $('score').textContent='맞힌 개수 '+st.n;for(const b of ['ok','pass','hide'])$(b).disabled=!st.on;$('undo').disabled=!st.n;
+ K.forEach(t=>$('left-'+t).textContent=`${list[t].length-used[t].length}개 남음`);fit()}
+function next(t){
+ st.any=t==='any';
+ if(st.any){const o=K.filter(k=>list[k].length);t=o[Math.floor(Math.random()*o.length)]}
+ let pool=list[t].filter(x=>!used[t].includes(x[0]));
+ if(!pool.length){used[t]=[];pool=list[t].filter(x=>list[t].length<2||x[0]!==st.cur[0])}
+ st.t=t;st.cur=pool[Math.floor(Math.random()*pool.length)];st.on=true;st.hid=false;used[t].push(st.cur[0]);put('used',used);
+ draw();show();const s=$('q');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
+const again=()=>next(st.any?'any':st.t);
+$('nav').innerHTML=K.map((t,i)=>`<button data-t="${t}" id="b-${t}">${T[t]}<small id="left-${t}"></small></button>`).join('')+'<button data-t="any" id="b-any">아무거나<small>네 주제 섞기</small></button>';
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)next(b.dataset.t)};
+$('ok').onclick=()=>{st.n++;again()};$('pass').onclick=again;$('undo').onclick=()=>{st.n--;show()};
+$('hide').onclick=()=>{st.hid=!st.hid;show()};$('hintb').onclick=()=>{st.hint=!st.hint;put('hint',st.hint);show()};
+function beep(f,d,w=0){try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+w;o.frequency.value=f;g.gain.setValueAtTime(.25,a);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d)}catch{}}
+function stop(){clearInterval(tick);tick=0;$('clock').hidden=true;$('go').textContent='시작';$('secs').disabled=false}
+function clock(){const n=Math.max(0,Math.ceil((due-Date.now())/1000));if(n===left)return;left=n;$('clock').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');$('clock').classList.toggle('hot',n<=10);
+ if(n&&n<=5)beep(660,.12);if(!n){stop();beep(880,.3);beep(660,.3,.3);beep(440,.7,.6);$('fin').textContent=st.n+'개';if($('ed').open)$('ed').close();$('end').showModal()}}
+$('go').onclick=()=>{if(tick){stop();return}st.n=0;due=Date.now()+$('secs').value*1000;left=-1;$('clock').hidden=false;$('go').textContent='멈추기';$('secs').disabled=true;beep(520,.15);clock();tick=setInterval(clock,150);again()};
+$('endok').onclick=()=>$('end').close();
+$('which').innerHTML=K.map(t=>`<option value="${t}">${T[t]}</option>`).join('');
+const fill=()=>{$('txt').value=text($('which').value);$('msg').textContent=parse($('txt').value).length+'개'};
+$('edit').onclick=()=>{$('which').value=st.t;fill();$('ed').showModal()};$('which').onchange=fill;$('close').onclick=()=>$('ed').close();
+$('txt').oninput=()=>$('msg').textContent=parse($('txt').value).length+'개 (저장 전)';
+$('orig').onclick=()=>{$('txt').value=DATA[$('which').value];$('txt').oninput()};
+$('save').onclick=()=>{const t=$('which').value,v=$('txt').value,n=parse(v).length;if(!n){$('msg').textContent='문제를 한 개 이상 적어 주세요';return}
+ if(v===DATA[t])delete mine[t];else mine[t]=v;const ok=put('mine',mine);build();show();$('msg').textContent=n+'개 '+(ok?'저장했어요':'적용했어요. 이 브라우저에서는 창을 닫으면 사라져요')};
+addEventListener('keydown',e=>{if(e.target.closest('dialog,select,textarea')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const i='12345'.indexOf(e.key);if(i>=0)next([...K,'any'][i])});
+let ro;const start=d=>{if(d?.st){st=d.st}build();draw();show();ro=new ResizeObserver(fit);ro.observe($('say'));document.fonts?.ready.then(fit);
+ if(d?.draft){$('edit').click();$('which').value=d.draft[0];$('txt').value=d.draft[1]}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,draft:$('ed').open?[$('which').value,$('txt').value]:null}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
