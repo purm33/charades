@@ -71,7 +71,6 @@ dialog .row{justify-content:flex-start}#end .row{justify-content:center}
 <label for="which">주제</label> <select id="which"></select>
 <textarea id="txt" spellcheck="false" aria-label="문제 목록"></textarea>
 <div class="row"><button id="save">저장</button><button id="orig">처음 문제로 채우기</button><button id="close">닫기</button><span id="msg" role="status"></span></div></dialog>
-<dialog id="end"><h2>시간 끝!</h2><strong id="fin"></strong><p>맞힌 개수</p><div class="row"><button id="endok">닫기</button></div></dialog>
 
 <script id="data">
 const DATA={
@@ -1113,7 +1112,7 @@ function next(t){
 function pick(t){
  if(tick)return next(t);
  st.any=t==='any';if(!st.any)st.t=t;
- st.cur=[st.any?'아무거나':T[t],'시작을 누르면 문제가 나와요'];st.on=false;st.pick=true;refill();st.hid=false;draw();show()}
+ st.cur=[st.any?'아무거나':T[t],'시작을 누르면 문제가 나와요'];$('clock').hidden=true;st.on=false;st.pick=true;refill();st.hid=false;draw();show()}
 const again=()=>next(st.any?'any':st.t),refill=()=>{st.p=+$('pn').value};
 $('pn').value=load('pn',3);if(!$('pn').value)$('pn').value=3;refill();$('pn').onchange=()=>{put('pn',+$('pn').value);refill();show()};
 $('nav').innerHTML=K.map((t,i)=>`<button data-t="${t}" id="b-${t}">${T[t]}<small id="left-${t}"></small></button>`).join('')+'<button data-t="any" id="b-any">아무거나<small>모두 섞기</small></button>';
@@ -1123,9 +1122,8 @@ $('hide').onclick=()=>{if(st.pick)return again();st.hid=!st.hid;show()};$('hintb
 function beep(f,d,w=0){try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+w;o.frequency.value=f;g.gain.setValueAtTime(.25,a);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d)}catch{}}
 function stop(){clearInterval(tick);tick=0;$('clock').hidden=true;$('go').textContent='시작';$('secs').disabled=$('pn').disabled=false}
 function clock(){const n=Math.max(0,Math.ceil((due-Date.now())/1000));if(n===left)return;left=n;$('clock').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');$('clock').classList.toggle('hot',n<=10);
- if(n&&n<=5)beep(660,.12);if(!n){stop();beep(880,.3);beep(660,.3,.3);beep(440,.7,.6);$('fin').textContent=st.n+'개';if($('ed').open)$('ed').close();$('end').showModal()}}
+ if(n&&n<=5)beep(660,.12);if(!n){stop();beep(880,.3);beep(660,.3,.3);beep(440,.7,.6);$('clock').hidden=false}}
 $('go').onclick=()=>{if(tick){stop();return}st.n=0;refill();due=Date.now()+$('secs').value*1000;left=-1;$('clock').hidden=false;$('go').textContent='멈추기';$('secs').disabled=$('pn').disabled=true;beep(520,.15);clock();tick=setInterval(clock,150);again()};
-$('endok').onclick=()=>$('end').close();
 $('which').innerHTML=K.map(t=>`<option value="${t}">${T[t]}</option>`).join('');
 const fill=()=>{$('txt').value=text($('which').value);$('msg').textContent=parse($('txt').value).length+'개'};
 $('edit').onclick=()=>{$('which').value=st.t;fill();$('ed').showModal()};$('which').onchange=fill;$('close').onclick=()=>$('ed').close();
