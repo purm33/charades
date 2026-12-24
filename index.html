@@ -30,7 +30,6 @@ h1{font:400 clamp(26px,3.4vw,38px)/1.05 Jua,"Malgun Gothic",sans-serif;margin:0;
 <span id="clock" hidden></span>
 <label for="secs">제한 시간</label>
 <select id="secs"><option value="30">30초</option><option value="60" selected>1분</option><option value="90">1분 30초</option><option value="120">2분</option><option value="180">3분</option></select>
-<select id="pn" aria-label="패스권 장수"><option value="1">패스권 1장</option><option value="2">패스권 2장</option><option value="3" selected>패스권 3장</option><option value="5">패스권 5장</option><option value="99">패스권 무제한</option></select>
 <button id="go">시작</button><button id="edit">문제 고치기</button></header>
 
 <style>
@@ -46,7 +45,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,31vw,46
 @media(max-width:600px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px}#fig{display:none}#side{height:auto}#say{padding:10px 14px;gap:8px}#cat{display:none}#side button{flex:1;height:76px}header label{display:none}header{gap:8px}#app{min-height:740px}}
 </style>
 <main><section id="say" aria-live="polite"><p id="cat"></p><p id="q"></p><p id="hint"></p></section>
-<div id="side"><svg id="fig" viewBox="22 2 268 332" aria-hidden="true"></svg><button id="ok">맞혔다</button><button id="pass">패스권<small id="passn"></small></button></div></main>
+<div id="side"><svg id="fig" viewBox="22 2 268 332" aria-hidden="true"></svg><button id="ok">맞혔다</button><button id="pass">패스<small>다음 문제로</small></button></div></main>
 
 <style>
 .row{justify-content:center}.row b{font:400 24px Jua,sans-serif;padding:0 8px}
@@ -1101,7 +1100,7 @@ function show(){
  const q=$('q');q.textContent='';(st.hid?['?']:st.cur[0].split(' ')).forEach((w,i)=>{if(i)q.append(' ');const s=document.createElement('span');s.textContent=w;s.style.cssText='display:inline-block;white-space:nowrap';q.append(s)});
  $('hint').textContent=st.cur[1];$('hint').hidden=st.hid||(st.on&&!st.hint)||!st.cur[1];
  $('hide').textContent=st.pick?'시간 없이 문제 보기':st.hid?'문제 보이기':'문제 가리기';$('hintb').textContent=st.hint?'힌트 끄기':'힌트 켜기';
- $('home').hidden=!st.on&&!st.pick;$('score').textContent='맞힌 개수 '+st.n;for(const b of ['ok','pass','hide'])$(b).disabled=!st.on;$('hide').disabled=!st.on&&!st.pick;$('undo').disabled=!st.n;if(!st.p)$('pass').disabled=true;$('passn').textContent=st.p>=99?'다음 문제로':st.p?`다음 문제로 · ${st.p}장`:'다 썼어요';fit()}
+ $('home').hidden=!st.on&&!st.pick;$('score').textContent='맞힌 개수 '+st.n;for(const b of ['ok','pass','hide'])$(b).disabled=!st.on;$('hide').disabled=!st.on&&!st.pick;$('undo').disabled=!st.n;fit()}
 function next(t){
  st.any=t==='any';
  if(st.any){const o=K.filter(k=>list[k].length);t=o[Math.floor(Math.random()*o.length)]}
@@ -1113,20 +1112,19 @@ function next(t){
 function pick(t){
  if(tick)return next(t);
  st.any=t==='any';if(!st.any)st.t=t;
- st.cur=[st.any?'아무거나':T[t],'시작을 누르면 문제가 나와요'];$('clock').hidden=true;st.on=false;st.pick=true;refill();st.hid=false;draw();show()}
-const again=()=>next(st.any?'any':st.t),refill=()=>{st.p=+$('pn').value};
-$('pn').value=load('pn',3);if(!$('pn').value)$('pn').value=3;refill();$('pn').onchange=()=>{put('pn',+$('pn').value);refill();show()};
+ st.cur=[st.any?'아무거나':T[t],'시작을 누르면 문제가 나와요'];$('clock').hidden=true;st.on=false;st.pick=true;st.hid=false;draw();show()}
+const again=()=>next(st.any?'any':st.t);
 $('nav').innerHTML=K.map((t,i)=>`<button data-t="${t}" id="b-${t}">${T[t]}</button>`).join('')+'<button data-t="any" id="b-any">아무거나<small>모두 섞기</small></button>';
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.t)};
-$('ok').onclick=()=>{st.n++;again()};$('pass').onclick=()=>{if(!st.p)return;if(st.p<99)st.p--;again()};$('undo').onclick=()=>{st.n--;show()};
+$('ok').onclick=()=>{st.n++;again()};$('pass').onclick=again;$('undo').onclick=()=>{st.n--;show()};
 $('hide').onclick=()=>{if(st.pick)return again();st.hid=!st.hid;show()};$('hintb').onclick=()=>{st.hint=!st.hint;put('hint',st.hint);show()};
 function beep(f,d,w=0,loud=false){try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+w;o.frequency.value=f;if(loud)o.type='square';g.gain.setValueAtTime(loud?.9:.25,a);if(loud)g.gain.setValueAtTime(.9,a+d*.8);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d)}catch{}}
-function stop(){clearInterval(tick);tick=0;$('clock').hidden=true;$('go').textContent='시작';$('secs').disabled=$('pn').disabled=false}
+function stop(){clearInterval(tick);tick=0;$('clock').hidden=true;$('go').textContent='시작';$('secs').disabled=false}
 function clock(){const n=Math.max(0,Math.ceil((due-Date.now())/1000));if(n===left)return;left=n;$('clock').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');$('clock').classList.toggle('hot',n<=10);
  if(n&&n<=5){beep(1400,.16,0,true);beep(1400,.16,.24,true)}if(!n){stop();beep(1400,1.2,0,true);$('clock').hidden=false}}
-// 처음의 주제 고르기 화면으로 돌아간다 (시간·맞힌 개수·패스권 초기화)
-$('home').onclick=()=>{stop();Object.assign(st,{t:'thing',any:false,cur:HOME,on:false,pick:false,n:0,hid:false});refill();draw();show()};
-$('go').onclick=()=>{if(tick){stop();return}st.n=0;refill();due=Date.now()+$('secs').value*1000;left=-1;$('clock').hidden=false;$('go').textContent='멈추기';$('secs').disabled=$('pn').disabled=true;beep(520,.15);clock();tick=setInterval(clock,150);again()};
+// 처음의 주제 고르기 화면으로 돌아간다 (시간·맞힌 개수 초기화)
+$('home').onclick=()=>{stop();Object.assign(st,{t:'thing',any:false,cur:HOME,on:false,pick:false,n:0,hid:false});draw();show()};
+$('go').onclick=()=>{if(tick){stop();return}st.n=0;due=Date.now()+$('secs').value*1000;left=-1;$('clock').hidden=false;$('go').textContent='멈추기';$('secs').disabled=true;beep(520,.15);clock();tick=setInterval(clock,150);again()};
 $('which').innerHTML=K.map(t=>`<option value="${t}">${T[t]}</option>`).join('');
 const fill=()=>{$('txt').value=text($('which').value);$('msg').textContent=parse($('txt').value).length+'개'};
 $('edit').onclick=()=>{$('which').value=st.t;fill();$('ed').showModal()};$('which').onchange=fill;$('close').onclick=()=>$('ed').close();
