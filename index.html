@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>몸으로 말해요</title>
-<meta name="claude:search" content="수업용 몸으로 맞히기 게임. 물건, 속담, 영어, 인물, 경기·놀이, 노래, 나라, 요리, 동식물, 직업 버튼을 누를 때마다 주제별 문제가 무작위로 나오고, 한 사람이 몸짓으로 표현하면 친구들이 맞힌다. 제한 시간, 맞힌 개수, 문제 가리기, 문제 고치기가 있다. 주제마다 화면 전체 색이 바뀌는 포스터 모양이다. 제스처 게임, 스피드 퀴즈, charades.">
+<meta name="claude:search" content="수업용 몸으로 맞히기 게임. 물건, 속담, 영어, 인물, 경기·놀이, 노래, 나라, 요리, 동식물, 직업 버튼으로 주제를 고르고 시작을 누르면 주제별 문제가 무작위로 나오고, 한 사람이 몸짓으로 표현하면 친구들이 맞힌다. 제한 시간, 맞힌 개수, 문제 가리기, 문제 고치기가 있다. 주제마다 화면 전체 색이 바뀌는 포스터 모양이다. 제스처 게임, 스피드 퀴즈, charades.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
@@ -1081,7 +1081,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('momal-'+k))??d}ca
 const parse=s=>{const m=new Map;for(const l of s.split('\n')){const [a,...b]=l.split('|');if(a.trim())m.set(a.trim(),b.join('|').trim())}return[...m]};
 const mine=load('mine',{}),used=load('used',{});
 const text=t=>mine[t]??DATA[t];
-let list={},st={t:'thing',any:false,cur:['주제를 눌러요','누를 때마다 새 문제가 나와요'],on:false,n:0,hid:false,hint:load('hint',true)},left=0,tick=0,due=0,ac;
+let list={},st={t:'thing',any:false,cur:['주제를 눌러요','주제를 고르고 시작을 누르면 문제가 나와요'],on:false,n:0,hid:false,hint:load('hint',true)},left=0,tick=0,due=0,ac;
 const build=()=>K.forEach(t=>{list[t]=parse(text(t));used[t]=(used[t]||[]).filter(w=>list[t].some(x=>x[0]===w))});
 const POSE=['M150 95V190M150 115L85 75L60 25M150 115L215 75L240 25M150 190L110 245L95 305M150 190L190 245L205 305',
 'M150 95L140 190M148 115L85 130L45 95M148 115L210 95L250 130M140 190L200 215L190 280M140 190L95 240L40 262',
@@ -1098,21 +1098,26 @@ function show(){
  document.body.dataset.t=st.t;$('cat').textContent=st.on?T[st.t]:'준비';
  const q=$('q');q.textContent='';(st.hid?['?']:st.cur[0].split(' ')).forEach((w,i)=>{if(i)q.append(' ');const s=document.createElement('span');s.textContent=w;s.style.cssText='display:inline-block;white-space:nowrap';q.append(s)});
  $('hint').textContent=st.cur[1];$('hint').hidden=st.hid||(st.on&&!st.hint)||!st.cur[1];
- $('hide').textContent=st.hid?'문제 보이기':'문제 가리기';$('hintb').textContent=st.hint?'힌트 끄기':'힌트 켜기';
- $('score').textContent='맞힌 개수 '+st.n;for(const b of ['ok','pass','hide'])$(b).disabled=!st.on;$('undo').disabled=!st.n;
+ $('hide').textContent=st.pick?'시간 없이 문제 보기':st.hid?'문제 보이기':'문제 가리기';$('hintb').textContent=st.hint?'힌트 끄기':'힌트 켜기';
+ $('score').textContent='맞힌 개수 '+st.n;for(const b of ['ok','pass','hide'])$(b).disabled=!st.on;$('hide').disabled=!st.on&&!st.pick;$('undo').disabled=!st.n;
  K.forEach(t=>$('left-'+t).textContent=`${list[t].length-used[t].length}개 남음`);fit()}
 function next(t){
  st.any=t==='any';
  if(st.any){const o=K.filter(k=>list[k].length);t=o[Math.floor(Math.random()*o.length)]}
  let pool=list[t].filter(x=>!used[t].includes(x[0]));
  if(!pool.length){used[t]=[];pool=list[t].filter(x=>list[t].length<2||x[0]!==st.cur[0])}
- st.t=t;st.cur=pool[Math.floor(Math.random()*pool.length)];st.on=true;st.hid=false;used[t].push(st.cur[0]);put('used',used);
+ st.t=t;st.cur=pool[Math.floor(Math.random()*pool.length)];st.on=true;st.pick=false;st.hid=false;used[t].push(st.cur[0]);put('used',used);
  draw();show();const s=$('q');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
+// 시간을 재는 중이 아니면 주제만 골라 두고, 문제는 시작을 눌러야 나온다
+function pick(t){
+ if(tick)return next(t);
+ st.any=t==='any';if(!st.any)st.t=t;
+ st.cur=[st.any?'아무거나':T[t],'시작을 누르면 문제가 나와요'];st.on=false;st.pick=true;st.hid=false;draw();show()}
 const again=()=>next(st.any?'any':st.t);
 $('nav').innerHTML=K.map((t,i)=>`<button data-t="${t}" id="b-${t}">${T[t]}<small id="left-${t}"></small></button>`).join('')+'<button data-t="any" id="b-any">아무거나<small>모두 섞기</small></button>';
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b)next(b.dataset.t)};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.t)};
 $('ok').onclick=()=>{st.n++;again()};$('pass').onclick=again;$('undo').onclick=()=>{st.n--;show()};
-$('hide').onclick=()=>{st.hid=!st.hid;show()};$('hintb').onclick=()=>{st.hint=!st.hint;put('hint',st.hint);show()};
+$('hide').onclick=()=>{if(st.pick)return again();st.hid=!st.hid;show()};$('hintb').onclick=()=>{st.hint=!st.hint;put('hint',st.hint);show()};
 function beep(f,d,w=0){try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+w;o.frequency.value=f;g.gain.setValueAtTime(.25,a);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d)}catch{}}
 function stop(){clearInterval(tick);tick=0;$('clock').hidden=true;$('go').textContent='시작';$('secs').disabled=false}
 function clock(){const n=Math.max(0,Math.ceil((due-Date.now())/1000));if(n===left)return;left=n;$('clock').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');$('clock').classList.toggle('hot',n<=10);
@@ -1126,7 +1131,7 @@ $('txt').oninput=()=>$('msg').textContent=parse($('txt').value).length+'개 (저
 $('orig').onclick=()=>{$('txt').value=DATA[$('which').value];$('txt').oninput()};
 $('save').onclick=()=>{const t=$('which').value,v=$('txt').value,n=parse(v).length;if(!n){$('msg').textContent='문제를 한 개 이상 적어 주세요';return}
  if(v===DATA[t])delete mine[t];else mine[t]=v;const ok=put('mine',mine);build();show();$('msg').textContent=n+'개 '+(ok?'저장했어요':'적용했어요. 이 브라우저에서는 창을 닫으면 사라져요')};
-addEventListener('keydown',e=>{if(e.target.closest('dialog,select,textarea')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const i='1234567890-'.indexOf(e.key);if(i>=0)next([...K,'any'][i])});
+addEventListener('keydown',e=>{if(e.target.closest('dialog,select,textarea')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const i='1234567890-'.indexOf(e.key);if(i>=0)pick([...K,'any'][i])});
 let ro;const start=d=>{if(T[d?.st?.t]){st=d.st}build();draw();show();ro=new ResizeObserver(fit);ro.observe($('say'));document.fonts?.ready.then(fit);
  if(d?.draft){$('edit').click();$('which').value=d.draft[0];$('txt').value=d.draft[1]}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,draft:$('ed').open?[$('which').value,$('txt').value]:null}));
