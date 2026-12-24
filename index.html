@@ -1118,10 +1118,10 @@ $('nav').innerHTML=K.map((t,i)=>`<button data-t="${t}" id="b-${t}">${T[t]}</butt
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.t)};
 $('ok').onclick=()=>{st.n++;again()};$('pass').onclick=again;$('undo').onclick=()=>{st.n--;show()};
 $('hide').onclick=()=>{if(st.pick)return again();st.hid=!st.hid;show()};$('hintb').onclick=()=>{st.hint=!st.hint;put('hint',st.hint);show()};
-function beep(f,d,w=0,loud=false){try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+w;o.frequency.value=f;if(loud)o.type='square';g.gain.setValueAtTime(loud?.9:.25,a);if(loud)g.gain.setValueAtTime(.9,a+d*.8);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d)}catch{}}
+function beep(f,d,w=0){try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+w;o.frequency.value=f;g.gain.setValueAtTime(.25,a);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d)}catch{}}
 function stop(){clearInterval(tick);tick=0;$('clock').hidden=true;$('go').textContent='시작';$('secs').disabled=false}
 function clock(){const n=Math.max(0,Math.ceil((due-Date.now())/1000));if(n===left)return;left=n;$('clock').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');$('clock').classList.toggle('hot',n<=10);
- if(n&&n<=5){beep(1400,.16,0,true);beep(1400,.16,.24,true)}if(!n){stop();beep(1400,1.2,0,true);$('clock').hidden=false}}
+ if(n&&n<=5)beep(660,.12);if(!n){stop();beep(880,.3);beep(660,.3,.3);beep(440,.7,.6);$('clock').hidden=false}}
 // 처음의 주제 고르기 화면으로 돌아간다 (시간·맞힌 개수 초기화)
 $('home').onclick=()=>{stop();Object.assign(st,{t:'thing',any:false,cur:HOME,on:false,pick:false,n:0,hid:false});draw();show()};
 $('go').onclick=()=>{if(tick){stop();return}st.n=0;due=Date.now()+$('secs').value*1000;left=-1;$('clock').hidden=false;$('go').textContent='멈추기';$('secs').disabled=true;beep(520,.15);clock();tick=setInterval(clock,150);again()};
