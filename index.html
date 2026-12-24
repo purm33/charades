@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>몸으로 말해요</title>
-<meta name="claude:search" content="수업용 몸으로 맞히기 게임. 물건, 속담, 영어, 인물, 경기·놀이, 노래, 나라, 동식물, 직업 버튼으로 주제를 고르고 시작을 누르면 주제별 문제가 무작위로 나오고, 한 사람이 몸짓으로 표현하면 친구들이 맞힌다. 제한 시간, 맞힌 개수, 문제 가리기, 문제 고치기가 있다. 주제마다 화면 전체 색이 바뀌는 포스터 모양이다. 제스처 게임, 스피드 퀴즈, charades.">
+<meta name="claude:search" content="수업용 몸으로 맞히기 게임. 물건, 속담, 영어, 인물, 경기·놀이, 노래, 나라, 동식물, 직업 버튼으로 주제를 고르고 시작을 누르면 주제별 문제가 무작위로 나오고, 한 사람이 몸짓으로 표현하면 친구들이 맞힌다. 제한 시간, 맞힌 개수, 문제 가리기가 있다. 주제마다 화면 전체 색이 바뀌는 포스터 모양이다. 제스처 게임, 스피드 퀴즈, charades.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
 <style>
@@ -21,7 +21,8 @@ button:active{transform:translateY(2px)}:focus-visible{outline:4px solid var(--i
 #app{height:100%;min-height:590px;display:flex;flex-direction:column;gap:12px;padding:14px max(16px,2.5vw)}
 header,.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 h1{font:400 clamp(26px,3.4vw,38px)/1.05 Jua,"Malgun Gothic",sans-serif;margin:0;margin-right:auto}
-#clock{font:400 34px/1 Jua,sans-serif;min-width:2.6em;text-align:center;font-variant-numeric:tabular-nums}
+#clock{font:400 52px/1 Jua,sans-serif;min-width:2.6em;text-align:center;font-variant-numeric:tabular-nums}
+header label{font:400 24px Jua,"Malgun Gothic",sans-serif}#secs,#go{min-height:68px;border-width:4px;border-radius:20px;font-size:32px;padding:4px 24px}#go{background:var(--ink);color:var(--paper);min-width:150px}
 #clock.hot{background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 0}
 </style>
 <div id="app">
@@ -30,7 +31,7 @@ h1{font:400 clamp(26px,3.4vw,38px)/1.05 Jua,"Malgun Gothic",sans-serif;margin:0;
 <span id="clock" hidden></span>
 <label for="secs">제한 시간</label>
 <select id="secs"><option value="30">30초</option><option value="60" selected>1분</option><option value="90">1분 30초</option><option value="120">2분</option><option value="180">3분</option></select>
-<button id="go">시작</button><button id="edit">문제 고치기</button></header>
+<button id="go">시작</button></header>
 
 <style>
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,31vw,460px);align-items:center;gap:16px;min-height:0;grid-template-rows:minmax(0,1fr)}
@@ -42,7 +43,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,31vw,46
 #fig{width:100%;flex:none;height:calc(100% - clamp(76px,17vh,150px) - 12px)}#fig path{fill:none;stroke:var(--ink);stroke-width:26;stroke-linecap:round;stroke-linejoin:round}#fig circle{fill:var(--ink)}
 #fig ellipse{fill:var(--ink);opacity:.18}
 .pop{animation:p .28s ease-out}@keyframes p{from{transform:scale(.9)}}
-@media(max-width:600px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px}#fig{display:none}#side{height:auto}#say{padding:10px 14px;gap:8px}#cat{display:none}#side button{flex:1;height:76px}header label{display:none}header{gap:8px}#app{min-height:740px}}
+@media(max-width:600px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px}#fig{display:none}#side{height:auto}#say{padding:10px 14px;gap:8px}#cat{display:none}#side button{flex:1;height:76px}header label{display:none}#secs,#go{min-height:58px;font-size:25px;padding:4px 16px;flex:1 1 40%}#go{min-width:0}header{gap:8px}#app{min-height:740px}}
 </style>
 <main><section id="say" aria-live="polite"><p id="cat"></p><p id="q"></p><p id="hint"></p></section>
 <div id="side"><svg id="fig" viewBox="22 2 268 332" aria-hidden="true"></svg><button id="ok">맞혔다</button><button id="pass">패스<small>다음 문제로</small></button></div></main>
@@ -59,18 +60,6 @@ nav small{display:block;font:14px/1.2 "Gowun Dodum",sans-serif;margin-top:2px}
 <nav id="nav" aria-label="주제 고르기"></nav>
 </div>
 
-<style>
-dialog{border:4px solid var(--ink);border-radius:24px;background:var(--paper);color:var(--ink);width:min(680px,calc(100% - 24px));max-height:92vh;padding:22px;overflow:auto}
-dialog::backdrop{background:#000a}dialog h2{font:400 30px/1.1 Jua,sans-serif;margin:0 0 8px}dialog p{margin:0 0 12px}
-#txt{width:100%;height:44vh;border:3px solid var(--ink);border-radius:14px;background:transparent;padding:12px;margin:12px 0;resize:vertical;font-size:17px}
-#end{text-align:center}#end strong{display:block;font:400 clamp(70px,16vw,130px)/1.1 Jua,sans-serif}
-dialog .row{justify-content:flex-start}#end .row{justify-content:center}
-</style>
-<dialog id="ed"><h2>문제 고치기</h2>
-<p>한 줄에 하나씩 적어요. 힌트는 | 뒤에 적고, 없으면 빼도 됩니다. 고친 문제는 이 기기의 이 브라우저에만 저장돼요.</p>
-<label for="which">주제</label> <select id="which"></select>
-<textarea id="txt" spellcheck="false" aria-label="문제 목록"></textarea>
-<div class="row"><button id="save">저장</button><button id="orig">처음 문제로 채우기</button><button id="close">닫기</button><span id="msg" role="status"></span></div></dialog>
 
 <script id="data">
 const DATA={
@@ -1025,16 +1014,8 @@ function clock(){const n=Math.max(0,Math.ceil((due-Date.now())/1000));if(n===lef
 // 처음의 주제 고르기 화면으로 돌아간다 (시간·맞힌 개수 초기화)
 $('home').onclick=()=>{stop();Object.assign(st,{t:'thing',any:false,cur:HOME,on:false,pick:false,n:0,hid:false});draw();show()};
 $('go').onclick=()=>{if(tick){stop();return}st.n=0;due=Date.now()+$('secs').value*1000;left=-1;$('clock').hidden=false;$('go').textContent='멈추기';$('secs').disabled=true;beep(520,.15);clock();tick=setInterval(clock,150);again()};
-$('which').innerHTML=K.map(t=>`<option value="${t}">${T[t]}</option>`).join('');
-const fill=()=>{$('txt').value=text($('which').value);$('msg').textContent=parse($('txt').value).length+'개'};
-$('edit').onclick=()=>{$('which').value=st.t;fill();$('ed').showModal()};$('which').onchange=fill;$('close').onclick=()=>$('ed').close();
-$('txt').oninput=()=>$('msg').textContent=parse($('txt').value).length+'개 (저장 전)';
-$('orig').onclick=()=>{$('txt').value=DATA[$('which').value];$('txt').oninput()};
-$('save').onclick=()=>{const t=$('which').value,v=$('txt').value,n=parse(v).length;if(!n){$('msg').textContent='문제를 한 개 이상 적어 주세요';return}
- if(v===DATA[t])delete mine[t];else mine[t]=v;const ok=put('mine',mine);build();show();$('msg').textContent=n+'개 '+(ok?'저장했어요':'적용했어요. 이 브라우저에서는 창을 닫으면 사라져요')};
-addEventListener('keydown',e=>{if(e.target.closest('dialog,select,textarea')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const i='1234567890'.indexOf(e.key);if(i>=0)pick([...K,'any'][i])});
-let ro;const start=d=>{if(T[d?.st?.t]){st=d.st}build();draw();show();ro=new ResizeObserver(fit);ro.observe($('say'));document.fonts?.ready.then(fit);
- if(d?.draft){$('edit').click();$('which').value=d.draft[0];$('txt').value=d.draft[1]}};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,draft:$('ed').open?[$('which').value,$('txt').value]:null}));
+addEventListener('keydown',e=>{if(e.target.closest('select')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const i='1234567890'.indexOf(e.key);if(i>=0)pick([...K,'any'][i])});
+let ro;const start=d=>{if(T[d?.st?.t]){st=d.st}build();draw();show();ro=new ResizeObserver(fit);ro.observe($('say'));document.fonts?.ready.then(fit);};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({st}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>
